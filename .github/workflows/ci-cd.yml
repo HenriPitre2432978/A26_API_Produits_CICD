@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-      working-directory: API_Produits_CI_CD
+        working-directory: API_Produits_CI_CD
     steps:
       - uses: actions/checkout@v4
 
