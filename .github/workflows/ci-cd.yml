@@ -28,3 +28,24 @@ jobs:
       # si un test fail, le pipeline fail aussi
       - name: tests
         run: dotnet test --no-build -c Release
+  
+  docker:
+    needs: build-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: login docker hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: build et push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./API_Produits_CI_CD
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/api-produits:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/api-produits:v${{ github.run_number }}
