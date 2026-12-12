@@ -49,3 +49,12 @@ jobs:
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/api-produits:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/api-produits:v${{ github.run_number }}
+  deploy:
+    needs: docker
+    runs-on: self-hosted
+    steps:
+      - name: deploy sur ubuntu
+        run: |
+          docker pull ${{ secrets.DOCKERHUB_USERNAME }}/api-produits:v${{ github.run_number }}
+          docker rm -f api-produits || true
+          docker run -d --name api-produits --restart unless-stopped -p 8080:8080 ${{ secrets.DOCKERHUB_USERNAME }}/api-produits:v${{ github.run_number }}
